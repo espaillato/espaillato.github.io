@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "Story First, Rule After: A Language Tutor That Plans From My Results"
+title: "Learn Any Language With AI, Fast"
 date: 2026-12-26
 topic: "Learning systems"
-image: /assets/images/story-first-language-tutor.webp
+image: /assets/images/learn-any-language-with-ai-fast.webp
 image_alt: "A phone showing a small illustrated story, word cards marked with dots, and a weekly planner, joined in a loop by arrows"
 ---
 
@@ -12,6 +12,8 @@ I had a plan for learning Korean, and on paper it was a good one. Every week an 
 The material was fine. Using it was the problem. The cards were in a note, the conversation was in a chat app, and the record of how it went was a form I had to fill in at the end of the day. That's three places to go, and the last one ran on discipline.
 
 So I replaced the plan with a small app on my phone, built as a Claude artifact, and handed the weekly planning to an AI that reads what I did there. This post covers how it works, what the first two weeks of results showed, what I changed because of them, and how to get one for any language. You can [try a sample week](/assets/apps/story-first.html) in the browser now, and [section 6](#make-one) shows how to make your own.
+
+About the word "fast". Fifteen minutes a day won't make anyone fluent in a month, and I have no numbers that say it will. What got fast is everything around the learning. A week of lessons at my level takes a few minutes to write, a word I miss comes back within the week, and what I got wrong this week decides what I practice next week.
 
 - [The loop](#loop)
 - [Story first, rule after](#story-first)
@@ -105,10 +107,10 @@ The pull in the other direction is strong. Every good idea wants to be a new but
 [Story First](https://claude.ai/artifact/SQetrQ5JLBR8F1YxbBsim7) is the same tool with nothing of mine in it. It runs inside Claude, on your own account. It opens with a sample week in Spanish and one in Korean, so you can see how it feels first.
 
 1. **Make your copy.** Open it, sign in, and choose **Duplicate**. The copy is private to you, and everything below happens there.
-2. **Say what you want.** Pick one of about 45 languages or type another, choose your level, and write one thing you want to be able to do, such as "order at a bakery and pay".
-3. **Let Claude write the week.** It plans the pattern and the words first, then writes each story, then the questions. The page checks all of it before loading: missing meanings, words that don't appear in their line, a story with no questions.
+2. **Say what you want.** Pick one of about 45 languages or type another, choose your level, and write what you want to be able to do, such as "get by on my own: shops, trains, the doctor".
+3. **Let Claude plan the path and write the week.** It turns your goal into eight steps, each one a real situation with the one pattern it needs. Then it writes the first week: the words, the stories, and the questions. The page checks all of it before loading: missing meanings, words that don't appear in their line, a story with no questions.
 4. **Practice for a week.** One story and one review a day. When you answer a question out loud, Claude decides whether the meaning came across. Once a week there's a role-play, where Claude is the baker and you have to leave with the bread.
-5. **Plan the next week.** It's the same button, but now it reads your results: the words you know, the words you keep missing, and the one change that follows from them.
+5. **Plan the next week.** It's the same button, but now it reads your results: the words you know, the words you keep missing, and the one change that follows from them. If the week worked, you move to the next step on the path. If it didn't, you stay. You can also tap any step to do it next.
 
 The copy is yours in the full sense. If you want it to do something differently, ask Claude to change it.
 
@@ -126,7 +128,11 @@ Underneath, a week is plain data that you can read, save, and edit. One line of 
 
 The `w` list does most of the work. It links each word in the sentence to its dictionary form, and that's what makes every word tappable and every result countable. It's also what lets this work for languages written without spaces, since the AI marks where the words are.
 
-The pictures come from a kit of places, people, and objects that the page draws itself. The AI only names them (`"place": "cafe"`), so it never has to draw anything, and the shop signs appear in the language you're learning.
+The pictures come from a kit of about 50 places, 40 people and animals, and 80 objects that the page draws itself. Most of the time the AI only names them (`"place": "cafe"`), and the shop signs appear in the language you're learning.
+
+When a story needs something the kit doesn't have, Claude draws it, within limits. It has to look for the closest match first, it can add at most two drawings a week, and it gets two tries before the story goes back to the closest match. You see each new drawing before the week starts, with one question: could someone who has never seen it say what it is? The ones that pass stay in your kit for later weeks. You can also ask for a drawing yourself, under Settings.
+
+Those instructions, and the ones for planning lessons, are written at the top of the page's source. Claude finds them there when you ask it to change your copy.
 
 ## 7. The planner's instructions {#mandate}
 
@@ -134,6 +140,7 @@ In the shared version, planning the week is a button. My own copy doesn't wait f
 
 ```
 Goal: <what I want to be able to do, and by when>
+Path: <eight situations, easiest first, one new pattern each>
 Time: 15 minutes a day. Never plan more than that.
 
 Read first: last week's results.
@@ -141,7 +148,7 @@ Decide one change:
   practiced 2 days or fewer    same week again, fewer new words
   story questions under 75%    shorter lines, same pattern
   speaking under 70%           same pattern, new stories, more questions
-  otherwise                    next situation, one new pattern
+  otherwise                    next step on the path
 
 Write: stories (about 90% known words), questions, word roots,
        and one role-play.
@@ -154,7 +161,7 @@ Report: what changed and why, in three lines.
 
 The first rule matters most. The natural reaction to a bad week is to add work to catch up, and it's the wrong one. Someone who managed two days won't manage seven because the plan got longer.
 
-The button applies the same rules. It works out the change from your results before Claude writes anything.
+The button applies the same rules. It works out the change, and whether you move on, from your results before Claude writes anything.
 
 ## 8. What it needs {#needs}
 
@@ -182,7 +189,7 @@ If you don't use Claude, the [sample page](/assets/apps/story-first.html) can st
 - Rules explained after the story that uses them.
 - Words that have to be produced before they count, with one step up or down per day.
 - A weekly planner that reads results, changes one thing, and never adds work after a bad week.
-- Content kept as data, so next week's lesson can't break the app.
+- Content kept as data, drawings included, so next week's lesson can't break the app.
 - A [version you can copy](https://claude.ai/artifact/SQetrQ5JLBR8F1YxbBsim7) with none of my material in it. Pick a language, and it asks for the rest.
 
 I set out to write a better study plan. The plan turned out to matter less than having something at the other end that notices whether I did it. Any language will do for that, and so will most subjects.

@@ -1,5 +1,39 @@
 <!DOCTYPE html>
 <!-- Story First: a language-practice starter. One file, no account, no server, no tracking. Free to use, change and share. -->
+<!--
+FOR CLAUDE: how to work on this page when its owner asks for a change.
+
+WHAT IT IS. A weekly language tutor. A "week" is JSON (format "story-week/1": see EX and readPack).
+The app itself holds no lessons except the samples in SAMPLES. Everything else is written at run time by
+planPrompt, storyPrompt and asksPrompt, or pasted in. Change those prompts to change how it teaches.
+
+PLANNING A WEEK. pathPrompt plans eight steps toward the learner's goal, each a real situation plus the one
+pattern it needs. stepFor decides the step: stay when the week didn't work, move on when it did, and a step
+the learner tapped wins. aboutMe turns the last seven days into facts, and advice allows one change at a time.
+Keep these rules, because they came from real use:
+  stories first and explanations after; about 90% known words; each new word at least three times in the week;
+  answers judged by meaning, never by exact wording; no made-up etymology; never more work after a thin week.
+
+THE PICTURES. A scene is a place + a cast + things, by name. Places are BG, people CH, animals CRIT, things PR.
+Before drawing anything new, take the first of these that works:
+  1. it's there already   2. combine what's there (a cafe + a cake + a hat is a birthday)
+  3. the closest match, if a learner would still guess the word right   4. draw it.
+The app also draws by itself (artPrompt, drawOne): two a week at most, kept as data, checked by cleanArt.
+
+TO ADD A DRAWING FOR GOOD, add a function next to the others:
+  PR.name=(x,y)=>`<g transform="translate(${x} ${y})">…</g>`   a thing around 0,0, about 20 to 50 wide.
+     Give it a line in FIT: [center x, center y, scale], where scale is about 60 / its diagonal.
+  BG.name=n=>…   a place, 400 by 250, n is true at night. Indoors start from wall(color, floor, 176).
+     People stand at x 110 and x 290 with their feet at y 215 and are 150 tall, so whatever names the place
+     goes between x 160 and 245 or above y 60. Ground must reach under y 215.
+  CH.name={…}    a person: copy one and change colors and parts.
+  Helpers: R rectangle, CI circle, PT path, LN line (last argument 1 = outline), dk(color, .78) darker shade.
+  Look: outline on things (#2a2233, 1.8), none on scenery; flat color plus one darker shade; no gradients,
+  no logos, no real people, no known characters. Someone must recognize it with the sign covered.
+Look at the result next to an old one. After two rounds of fixes, use the closest match instead.
+
+KEEP. One file, no outside requests, works without Claude (every C.… can be null), text always through esc().
+-->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Story First</title>
 <meta name="description" content="Learn any language from short illustrated stories. One page, no account: it writes the prompt, any AI writes the week, and your results shape the next one.">
@@ -45,6 +79,7 @@ button:disabled{cursor:default}button:focus-visible,select:focus-visible,input:f
 .form label{display:block;font-weight:700;margin-top:12px}.form select,.form input{margin-top:4px;font-weight:500}.form input[type=range]{width:100%;accent-color:var(--go)}textarea{font:14px/1.45 ui-monospace,Menlo,Consolas,monospace!important}
 details{margin-top:12px}summary{cursor:pointer;font-weight:700;padding:10px 0}.chk{margin-top:18px;outline:0}.chk li{overflow-wrap:anywhere}.you{font-size:20px}
 a.big{display:grid;place-items:center;text-decoration:none}.prog{list-style:none;padding:0;margin:16px 0}.prog li{display:flex;gap:12px;align-items:center;padding:8px 0;color:var(--mute)}.prog i{flex:none;width:20px;height:20px;border-radius:50%;border:2.5px solid var(--line)}.prog .done{color:var(--ink);font-weight:700}.prog .done i{background:var(--ink);border-color:var(--ink);display:grid;place-items:center}.prog .done i::after{content:"✓";color:var(--bg);font:700 13px/1 sans-serif}.prog .now{color:var(--ink)}.prog .now i{border-color:var(--go);border-top-color:transparent;animation:whl 1s linear infinite}
+.path{list-style:none;padding:0;margin:10px 0}.path button{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--line);border-radius:0;padding:10px 14px;background:none;font-weight:400}.path{counter-reset:s}.path li{counter-increment:s}.path b{display:block;font-weight:700}.path b::before{content:counter(s) ". "}.path span{color:var(--mute);font-size:15.5px}.path small{display:none}.path .done button{border-color:var(--ink)}.path .now button{border-color:var(--go);background:var(--soft)}.path .now small{display:block;font-size:16px;font-weight:600}.thumb{flex:none!important;width:92px;border-radius:10px;overflow:hidden}.thumb svg{display:block;width:100%}
 .chat{display:flex;flex-direction:column;gap:12px;margin:12px 0}.you2,.me{max-width:88%;padding:10px 14px;border-radius:18px;font-size:20px;line-height:1.5}.you2{background:var(--soft);border-bottom-left-radius:4px}.me{align-self:flex-end;background:var(--sky);border-bottom-right-radius:4px}.chat p{margin:0}.chat small,.opts small{display:block;font-size:15px;color:var(--mute)}.opts{list-style:none;padding:0;margin:0}.opts li{display:flex;gap:10px;align-items:center;padding:8px 0;font-size:19px;border-bottom:1.5px solid var(--line)}
 #sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;max-height:58vh;overflow:auto;background:var(--bg);border-radius:26px 26px 0 0;padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 40px rgba(8,18,34,.34);animation:wsin .2s ease-out}#sheet[hidden]{display:none}@keyframes wsin{from{transform:translateY(40px);opacity:0}}
 #sheet .x{position:absolute;top:10px;right:10px;border:0;background:none;width:48px;padding:0}.wh{display:flex;gap:12px;align-items:center;padding-right:44px}.wh h2{font-size:30px;margin:0}.mean{font-size:20px;font-weight:700}.st{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.st span:not(.dots){flex:1;font-size:15px;color:var(--mute)}
@@ -948,7 +983,7 @@ V.home=()=>{
   const strip=Array.from({length:7},(_,k)=>{const d=new Date(t);d.setDate(t.getDate()-6+k);const y=days.has(dayOf(d));return`<li class="${y?"f":""}${k===6?" now":""}"><i></i><span>${d.toLocaleDateString("en",{weekday:"short"})}</span></li>`}).join("");
   lastPos={};lastBg="";
   return `<header class="top"><b>Story First</b><label class="sel"><span class="vh">Week</span><select id="week">${D.weeks.map((w,k)=>`<option value="${k}" ${k===D.cur?"selected":""}>${esc(w.pack.learn)}: ${w.sample?"sample":esc(w.pack.title)}</option>`).join("")}</select></label><button class="ic pl" data-go="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"/><circle cx="16" cy="7" r="2.600" fill="none" stroke="currentColor" stroke-width="2.200"/><circle cx="8" cy="17" r="2.600" fill="none" stroke="currentColor" stroke-width="2.200"/></svg></button></header>
-  <h1>${esc(p.title)}</h1><p class="mute">This week's pattern: ${T(p.pattern.name)}</p>
+  <h1>${esc(p.title)}</h1>${stepLine()}<p class="mute">This week's pattern: ${T(p.pattern.name)}</p>
   <button class="hero" data-story="${i}" aria-label="Start the story ${esc(s.title)}"><span class="stage">${stage(s,0,false)}</span><span class="cap"><span><b dir="auto" lang="${esc(p.lang)}">${esc(s.title)}</b><small>${did.size>=p.stories.length?"All stories done. Again?":"Story "+(i+1)+" of "+p.stories.length+" · about 10 minutes"}</small></span><span class="play" aria-hidden="true">▶</span></span></button>
   <button class="big alt" data-go="review">Review<small>${dueCount()?Math.min(10,Math.max(6,dueCount()))+" questions · about 5 minutes":"Nothing due. Practice anyway"}</small></button>
   <ul class="week" aria-label="Days you practiced">${strip}</ul>
@@ -1111,12 +1146,12 @@ const lineRules=f=>`- "t" is the line in ${f.learn}, "tr" its natural ${f.speak}
 - "w" lists the words of the line in order, exactly as they appear in "t". When a form differs from its dictionary form, write "form=dictionary form", also for capital letters. Particles and endings stay attached to their word. In a language written without spaces, "w" is where you split the line.
 - If a line has a number in words, add "alt": the same line with digits, because speech recognition writes digits.
 - Optional: "place" when the story moves (one of: ${placeNames()}), "face" (${faceNames()}), "do" (${doNames}), "show" (one thing to picture: ${things()}).`;
-function planPrompt(f){
+function planPrompt(f,W){
   const r=results(base(f.lang)),n=+f.n||5;
   return `You are my ${f.learn} tutor. Plan my next week of practice. You'll write the stories afterwards, one by one, from this plan.
 
 ${aboutMe(f,r)}
-
+${stepText(f,W)}
 PLAN ${n} short stories in one everyday situation, 8 to 10 lines each when written.
 - About 90% of the words should be ones I know or that the week has already used. Each new word comes back at least three times across the stories, so spread them on purpose.
 - One new grammar pattern for the whole week.
@@ -1131,12 +1166,15 @@ Reply with only this JSON:
 "cards":["the 10 to 12 most useful words, dictionary form"],
 "rules":[{"q":"a quick question about the pattern","a":["right answer first","wrong","wrong"]}],
 "roots":[{"r":"a root, prefix or suffix","m":"its meaning","words":[["word","meaning","what the rest of the word means"]]}],
-"talk":{"you":"who I am in a role-play of this situation","partner":"who you are","goals":["three or four things I must get done"]}}
+"talk":{"you":"who I am in a role-play of this situation","partner":"who you are","goals":["three or four things I must get done"]},
+"draw":[]}
 - "signs": translate each sign into ${f.learn}, as short as on a real shop.
 - "words": every word the stories will need, about ${r?60:35} in all, names of people left out.
 - "rules": 3. "roots": 3 or 4 families of 4 or 5 words sharing a real root, starting from this week's words.
 - "place" is one of: ${placeNames()}.
-- "cast": one to three speakers a story, each drawn as one of: ${castNames()}. Keep the same drawing for the same person all week.`}
+- "cast": one to three speakers a story, each drawn as one of: ${castNames()}. Keep the same drawing for the same person all week.
+- Things that can be shown beside a line: ${things()}.${Object.keys(D.art||{}).length?` Added for me: ${Object.keys(D.art).filter(k=>ART[k]).map(k=>k+" ("+(D.art[k].label||k)+")").join(", ")}. Use them where they fit.`:""}
+- "draw": normally empty, because the lists cover most weeks. Prefer what's there, or the closest match. Add an entry only if a story is about something the lists don't have and the closest match would teach the wrong word. Two at most: {"name":"ferry","kind":"thing, place or person","what":"what it shows, in one sentence","like":"the closest name in the lists"}. Then use its name in "place" or "cast", or let the story show it.`}
 const planBrief=p=>`The week: ${p.title}. Pattern: ${(p.pattern||{}).name}. ${(p.pattern||{}).note||""}
 Dictionary so far (dictionary form: meaning): ${Object.keys(p.words||{}).map(k=>k+": "+((p.words[k]||{}).m||p.words[k])).join("; ").slice(0,6000)}`;
 function storyPrompt(f,p,k){
@@ -1165,8 +1203,17 @@ async function writeWeek(){
   const o={modelTier:"complex",signal:W.ctl.signal},draw=()=>{const e=$("#wprog");if(e)e.innerHTML=wprog()};render();
   const run=async(k,p,ok)=>{W.now[k]=1;draw();try{const x=await askJSON(p,o);if(!ok(x))throw{code:"invalid_json"};return x}finally{delete W.now[k];draw()}};
   try{
-    if(!W.plan)W.plan=await run("plan",planPrompt(f),x=>x&&Array.isArray(x.stories)&&x.stories.length&&x.words&&typeof x.words==="object");
+    const g=D.lang[base(f.lang)]=Object.assign({study:{},learned:{},log:[],asks:{},roots:{}},D.lang[base(f.lang)]);
+    if(!g.path||g.path.goal!==(f.goal||"")||stepFor(f)>=g.path.units.length){const x=await run("path",pathPrompt(f,doneSteps(f.lang)),x=>x&&Array.isArray(x.units)&&x.units.length>2);
+      g.path={id:Date.now().toString(36),goal:f.goal||"",units:x.units.slice(0,10).map(u=>({t:String(u&&u.t||"").slice(0,80),can:String(u&&u.can||"").slice(0,200),p:String(u&&u.p||"").slice(0,120)})).filter(u=>u.t)};W.step=0;save()}
+    if(W.step===undefined)W.step=stepFor(f);W.path=g.path.id;
+    if(!W.plan)W.plan=await run("plan",planPrompt(f,W),x=>x&&Array.isArray(x.stories)&&x.stories.length&&x.words&&typeof x.words==="object");
     W.plan.stories=W.plan.stories.slice(0,7);
+    /* pictures the set doesn't have, two at most; a failed one falls back to its closest match */
+    W.art=W.art||{};for(const d of(Array.isArray(W.plan.draw)?W.plan.draw:[]).slice(0,2)){
+      if(!d||!/^(thing|place|person)$/.test(d.kind)||!d.what||W.art[d.name]!==undefined)continue;const ok=String(d.name||"");if(BG[ok]||PR[ok]||CH[ok]||CRIT[ok])continue;
+      d.name=/^[a-z][a-z0-9]{2,19}$/.test(ok)?ok:nameFor(d.what);if(d.name!==ok)W.plan.stories=JSON.parse(JSON.stringify(W.plan.stories).split(JSON.stringify(ok)).join(JSON.stringify(d.name)));
+      W.now.art=1;draw();try{W.art[d.name]=await drawOne(d,{signal:W.ctl.signal})}catch(e){if(e&&/^(cancelled|not_granted|rate_limited|sampling_disabled|session_expired)$/.test(e.code))throw e;W.art[d.name]=null}finally{delete W.now.art;draw()}}
     const r=results(base(f.lang)),jobs=W.plan.stories.map((_,k)=>k).filter(k=>!W.st[k]).map(k=>async()=>{W.st[k]=await run(k,storyPrompt(f,W.plan,k),x=>x&&Array.isArray(x.lines)&&x.lines.length>2)});
     if(!W.asks)jobs.push(async()=>{W.asks=await run("asks",asksPrompt(f,W.plan,r),x=>x&&Array.isArray(x.asks)&&x.asks.length)});
     let bad=null;const next=async()=>{while(jobs.length&&!(bad&&/^(cancelled|not_granted|rate_limited|sampling_disabled|session_expired)$/.test(bad.code))){try{await jobs.shift()()}catch(e){bad=e||{}}}};
@@ -1180,13 +1227,19 @@ Reply with only JSON: {"words":{"form":{"m":"meaning"}}}`,x=>x&&x.words);W.extra
   }catch(e){W.err=e&&e.code==="cancelled"?"Stopped.":whyOf(e)}
   W.busy=false;if(S.view==="plan"){render();const c=$("#chk")||$("#wprog");if(c)c.scrollIntoView({block:"center"})}else if(S.chk&&!S.chk.bad.length)toast("Your week is ready, under Plan next week")}
 function joinWeek(W){const p=W.plan,f=W.f,words=Object.assign({},p.words);W.st.forEach(s=>{if(s&&s.words)for(const k in s.words)if(!words[k])words[k]=s.words[k]});for(const k in W.extra||{})if(!words[k])words[k]=W.extra[k];
-  return{format:"story-week/1",title:p.title,learn:f.learn,lang:f.lang,speak:f.speak,level:f.level,pattern:p.pattern,signs:p.signs,words,cards:p.cards,rules:p.rules,roots:p.roots,talk:p.talk,asks:(W.asks||{}).asks||[],
-    stories:p.stories.map((s,k)=>W.st[k]&&{title:s.title,place:s.place,cast:s.cast,lines:W.st[k].lines,qs:W.st[k].qs,note:W.st[k].note}).filter(Boolean)}}
+  const like={};for(const d of Array.isArray(p.draw)?p.draw:[])if(d&&d.name&&!ART[d.name])like[d.name]=d.like;const fb=x=>x in like?like[x]:x,cast=c=>{const o={};for(const k in c||{})o[k]=fb(c[k]);return o};
+  return{format:"story-week/1",art:Object.values(W.art||{}).filter(Boolean),title:p.title,learn:f.learn,lang:f.lang,speak:f.speak,level:f.level,pattern:p.pattern,signs:p.signs,words,cards:p.cards,rules:p.rules,roots:p.roots,talk:p.talk,asks:(W.asks||{}).asks||[],
+    stories:p.stories.map((s,k)=>W.st[k]&&{title:s.title,place:fb(s.place),cast:cast(s.cast),lines:W.st[k].lines.map(l=>l&&typeof l==="object"?Object.assign({},l,l.place?{place:fb(l.place)}:{},l.show?{show:fb(l.show)}:{}):l),qs:W.st[k].qs,note:W.st[k].note}).filter(Boolean)}}
 function lacking(pk){const no=new Set();for(const s of pk.stories)for(const l of s.lines||[])for(const w of Array.isArray(l&&l.w)?l.w:[]){const b=split2(w)[1];if(!pk.words[b]&&!(s.cast||{})[b])no.add(b)}return[...no]}
 function wprog(){
-  const W=S.wr;if(!W)return"";const n=W.plan?W.plan.stories.length:+W.f.n,row=(t,k,done)=>`<li class="${done?"done":W.now&&W.now[k]?"now":""}"><i></i>${t}</li>`;
-  return `<ul class="prog">${row("The plan, the words and their roots","plan",W.plan)}${Array.from({length:n},(_,k)=>row(W.plan?"Story "+(k+1)+": "+T(W.plan.stories[k].title):"Story "+(k+1),k,W.st[k])).join("")}${row("Questions to answer out loud","asks",W.asks)}</ul>`+
+  const W=S.wr;if(!W)return"";const n=W.plan?W.plan.stories.length:+W.f.n,hasDraw=(Array.isArray((W.plan||{}).draw)?W.plan.draw:[]).length,row=(t,k,done)=>`<li class="${done?"done":W.now&&W.now[k]?"now":""}"><i></i>${t}</li>`;
+  return `<ul class="prog">${W.now&&W.now.path?row("Your path, step by step","path",false):""}${row("The plan, the words and their roots","plan",W.plan)}${hasDraw?row(hasDraw>1?"New drawings":"A new drawing","art",!(W.now&&W.now.art)&&W.art&&Object.keys(W.art).length>0):""}${Array.from({length:n},(_,k)=>row(W.plan?"Story "+(k+1)+": "+T(W.plan.stories[k].title):"Story "+(k+1),k,W.st[k])).join("")}${row("Questions to answer out loud","asks",W.asks)}</ul>`+
     (W.busy?`<p class="mute">Claude is writing. This takes a few minutes; keep the page open.</p><button id="wstop">Stop</button>`:W.err?`<p class="fb no">${esc(W.err)}</p>${C.sample?`<button class="big alt" id="wmore">${W.plan?"Write what's missing":"Try again"}</button>`:""}`:"")}
+
+async function redraw(n,b){
+  const a=S.chk&&S.chk.pack&&(S.chk.pack.art||[]).find(x=>x.name===n);if(!a)return;b.disabled=true;b.textContent="Drawing…";const was=Object.assign({},a);
+  try{const x=await drawOne({name:n,kind:a.kind,what:a.label||n},{cache:false});Object.assign(a,x);if(S.wr&&S.wr.art)S.wr.art[n]=x}catch(e){addArt(was,true);toast(e&&e.why?"That try didn't work. The first one stays":whyOf(e))}
+  if(S.view==="plan"){const y=scrollY;render();scrollTo(0,y)}}
 
 /* ---------- a spoken role-play with Claude ---------- */
 const convo=()=>S.tk.turns.map(x=>(x.me?"LEARNER: ":"YOU: ")+x.t).join("\n");
@@ -1230,13 +1283,15 @@ function later(){if(!root)return;clearTimeout(pushT);pushT=setTimeout(push,1500)
 async function push(){
   if(!root||!C.db)return;if(pushing){again=true;return}pushing=true;
   try{for(const w of D.weeks)if(!w.sample&&!stored.has(w.id)){await C.db.doc(root+"/week-"+w.id).set({json:JSON.stringify(w)});stored.add(w.id)}
-    for(const id of[...stored])if(!D.weeks.some(w=>w.id===id)){await C.db.doc(root+"/week-"+id).delete();stored.delete(id)}
-    await C.db.doc(root+"/progress").set({t:D.t||Date.now(),json:JSON.stringify(Object.assign({},D,{weeks:D.weeks.map(w=>({id:w.id,sample:!!w.sample}))}))});C.saved=true
+    for(const id of[...stored])if(id[0]!=="@"&&!D.weeks.some(w=>w.id===id)){await C.db.doc(root+"/week-"+id).delete();stored.delete(id)}
+    for(const n in D.art||{}){const k=artKey(D.art[n]);if(!stored.has(k)){for(const o of[...stored])if(o.startsWith("@"+n+":"))stored.delete(o);await C.db.doc(root+"/art-"+n).set({json:JSON.stringify(D.art[n])});stored.add(k)}}
+    for(const k of[...stored])if(k[0]==="@"){const n=k.slice(1).split(":")[0];if(!(D.art||{})[n]){await C.db.doc(root+"/art-"+n).delete();stored.delete(k)}}
+    await C.db.doc(root+"/progress").set({t:D.t||Date.now(),json:JSON.stringify(Object.assign({},D,{art:undefined,weeks:D.weeks.map(w=>({id:w.id,sample:!!w.sample}))}))});C.saved=true
   }catch(e){C.saved=false}pushing=false;if(again){again=false;later()}}
 async function pull(r,t0){
   const snap=await C.db.doc(r+"/progress").get(),cached=snap.metadata&&snap.metadata.fromCache;
-  const qs=await C.db.collection(r).get(),W={};qs.docs.forEach(x=>{if(/^week-/.test(x.id))try{const w=JSON.parse(x.data().json);W[w.id]=w;stored.add(w.id)}catch(e){}});
-  if(snap.exists&&(snap.data().t||0)>t0){const d=JSON.parse(snap.data().json);d.weeks=d.weeks.map(w=>w.sample?fresh().weeks.find(s=>s.id===w.id):W[w.id]).filter(Boolean);if(d.weeks.length){D=Object.assign(fresh(),d);D.cur=Math.min(D.cur|0,D.weeks.length-1);FM=null;keep();return true}}
+  const qs=await C.db.collection(r).get(),W={};const A={};qs.docs.forEach(x=>{if(/^art-/.test(x.id))try{const a=JSON.parse(x.data().json);A[a.name]=a;stored.add(artKey(a))}catch(e){}if(/^week-/.test(x.id))try{const w=JSON.parse(x.data().json);W[w.id]=w;stored.add(w.id)}catch(e){}});
+  if(snap.exists&&(snap.data().t||0)>t0){const d=JSON.parse(snap.data().json);d.weeks=d.weeks.map(w=>w.sample?fresh().weeks.find(s=>s.id===w.id):W[w.id]).filter(Boolean);if(d.weeks.length){D=Object.assign(fresh(),d,{art:A});loadArt();D.cur=Math.min(D.cur|0,D.weeks.length-1);FM=null;keep();return true}}
   return!snap.exists&&!cached&&t0>0?"push":false}
 
 (async()=>{
@@ -1247,6 +1302,112 @@ async function pull(r,t0){
   if(us)try{C.own=await us.isOwner()}catch(e){}C.ready=true;paint();
   if(us&&db)try{const id=await us.id();if(id){const r="data/users/"+id,g=await pull(r,t0);root=r;/* nothing is written before the saved copy has been read */if(g==="push"||(!g&&(D.t||0)>t0))later();paint()}}catch(e){root=""}
 })();
+/* ---------- drawings added later: kept as data, never as code ----------
+   Every picture that isn't built in must pass cleanArt: plain shapes only, no scripts, links or styles. */
+const ARTTAG=/^(svg|g|path|rect|circle|ellipse|line|polyline|polygon|text|tspan|defs|clipPath|linearGradient|stop)$/;
+const ARTATT=/^(viewBox|preserveAspectRatio|d|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|points|offset|transform|fill|fill-rule|fill-opacity|stroke|stroke-width|stroke-linecap|stroke-linejoin|stroke-dasharray|stroke-opacity|opacity|class|style|id|clip-path|clip-rule|gradientUnits|gradientTransform|stop-color|stop-opacity|text-anchor|font-size|font-weight|font-family|letter-spacing)$/;
+function cleanArt(t){
+  if(typeof t!=="string"||!t||t.length>90000||/<[!?]/.test(t))return null;
+  const d=new DOMParser().parseFromString('<svg xmlns="http://www.w3.org/2000/svg">'+t+"</svg>","image/svg+xml");
+  if(d.querySelector("parsererror"))return null;
+  for(const e of d.documentElement.querySelectorAll("*")){
+    if(!ARTTAG.test(e.nodeName))return null;
+    for(const a of e.attributes){
+      if(!ARTATT.test(a.name)||/url\((?!#)|script|expression|import/i.test(a.value))return null;
+      if(a.name==="style"&&!/^\s*((animation-(delay|duration)|transform-origin|font-family)\s*:[^;:<>()]*;?\s*)*$/.test(a.value))return null}}
+  return t}
+const LOOKS="coat shirt leg hair scarf apron tie hcol pack vest belt patch hs hat k old glasses suit mask badge".split(" ");
+const lookVal=(k,v)=>typeof v==="number"?v>=0&&v<=2:typeof v==="string"&&(/^(coat|shirt|leg|hair|scarf|apron|tie|hcol|pack|vest|belt|patch)$/.test(k)?/^#[0-9a-fA-F]{6}$/:/^[a-z0-9]{1,8}$/).test(v);
+/* returns "" when the drawing is usable, or what's wrong with it */
+function addArt(d,again){
+  const n=d&&d.name;if(typeof n!=="string"||!/^[a-z][a-z0-9]{2,19}$/.test(n))return"bad name";
+  if((BG[n]||PR[n]||CH[n]||CRIT[n])&&!(again&&ART[n]))return ART[n]?"":"that name is taken";
+  if(d.kind==="thing"){
+    const g=cleanArt(d.svg);if(!g||g.length>6000)return"not a clean drawing";const b=boxOf(g);if(!b||b.width<6||b.height<6||b.width>260||b.height>260)return"wrong size";
+    PR[n]=(x,y)=>`<g transform="translate(${+x||0} ${+y||0})">${g}</g>`;FIT[n]=[+(b.x+b.width/2).toFixed(1),+(b.y+b.height/2).toFixed(1),+Math.min(1.7,60/(Math.hypot(b.width,b.height)+4)).toFixed(2)];
+  }else if(d.kind==="place"){
+    const g=cleanArt(d.svg);if(!g||g.length>40000)return"not a clean drawing";const b=boxOf(g);if(!b||b.x>4||b.y>4||b.x+b.width<396||b.y+b.height<246)return"doesn't fill the frame";
+    BG[n]=()=>`<svg x="0" y="0" width="400" height="250" viewBox="0 0 400 250">${g}</svg>`;
+  }else if(d.kind==="person"){
+    const c=Object.assign({},CH[d.base]||CH.leo),l=d.look||{};for(const k in l)if(LOOKS.includes(k)&&lookVal(k,l[k]))c[k]=l[k];CH[n]=c;if(HIGH.has(d.base))HIGH.add(n);if(WORKERS.has(d.base))WORKERS.add(n);
+  }else return"unknown kind";
+  ART[n]=d.kind;return""}
+function boxOf(g){try{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");s.setAttribute("style","position:absolute;left:0;top:0;width:400px;height:250px;visibility:hidden");const e=document.createElementNS("http://www.w3.org/2000/svg","g");e.innerHTML=g;s.appendChild(e);document.body.appendChild(s);const b=e.getBBox();s.remove();return b}catch(e){return null}}
+const ART=Object.create(null);
+function dropArt(n){if(!ART[n])return;delete PR[n];delete BG[n];delete CH[n];delete FIT[n];delete ART[n]}
+/* how one drawing looks on its own */
+const artPic=n=>ART[n]==="place"||BG[n]?sceneSVG({bg:n,c:["mia|28|stand||1","leo|72|stand||-1"]},{ko:"",en:n},false):CH[n]?sceneSVG({bg:"park",c:[n+"|50|stand|happy|1"]},{ko:"",en:n},false):FIT[n]?`<svg viewBox="-80 -50 160 100" class="scn" role="img" aria-label="${esc(n)}"><rect x="-80" y="-50" width="160" height="100" fill="#eef6fb"/><g transform="scale(${(FIT[n][2]*1.25).toFixed(2)}) translate(${-FIT[n][0]} ${-FIT[n][1]})">${PR[n](0,0)}</g></svg>`:"";
+
+/* ---------- asking Claude for a drawing ---------- */
+const STYLE_=`The set is flat, friendly and simple, like a modern picture book.
+- Things (furniture, food, vehicles, signs, tools) get a dark outline: stroke="#2a2233" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round". Scenery (sky, hills, walls, floors, far buildings) gets none.
+- Flat color plus one darker shade of it. No gradients, blur or texture. Usual colors: red #d7263d, yellow #ffc61a, blue #2f6fb3, green #3f8f6b, orange #f2a516, wood #8a5630 and #d9b484, metal #8a96a8 and #c3cad6, dark #25212f, cream #f6ead8.
+- Slightly rounded corners, gentle curves, and few shapes, big enough to read on a phone.
+- Recognizable without any words. No text, logos, brands, real people, or characters from films, games or books.`;
+const artPrompt=d=>d.kind==="person"?`Choose the look of a new cartoon person for a set of story scenes: ${JSON.stringify(d.what)}. It starts from a built-in person and changes only what differs.
+Built-in people: ${Object.keys(CH).filter(k=>!ART[k]).map(k=>k+" "+JSON.stringify(CH[k])).join("; ")}
+"look" may hold: coat, shirt, leg, hair, scarf, apron, tie, hcol (hat color), pack (backpack), vest, belt: colors as "#rrggbb"; hs (short, crop, long, bob, bun, bun2, perm, pig, bald); hat (cap, chef, sun, hard, pcap, none); suit, glasses, old, mask, badge: 1; k: size (0.72 child, 1 adult). Use the number 0 to take something off.
+Reply with only JSON: {"base":"a built-in person","look":{}}`
+:`Draw ${d.kind==="place"?"a place":"one thing"} for a set of cartoon story scenes: ${JSON.stringify(d.what)}. A learner must recognize it at a glance, because the picture carries the meaning of the word.
+${STYLE_}
+${d.kind==="place"?`- The picture is 400 wide and 250 high, from 0,0 at the top left. Fill it to every edge, starting with full-width rectangles.
+- Two people about 150 high will stand in front with their feet at y 215, around x 110 and x 290. So whatever says where we are goes in the gap between them (x 160 to 245) or above y 60. Keep ground under y 215.
+- Indoors the wall meets the floor at y 176. Outdoors the ground starts between y 140 and 180. Large areas first, then pale scenery, then the two or three outlined things that name the place.
+- 20 to 70 shapes, under 14,000 characters.`:`- Draw it around 0,0, about 40 across, with 3 to 12 shapes. Under 2,500 characters.`}
+- Only these elements: g, path, rect, circle, ellipse, line, polyline, polygon. Only plain attributes such as d, x, y, width, height, rx, cx, cy, r, points, transform, fill, stroke, stroke-width, stroke-linecap, stroke-linejoin, opacity. No style, class, id, defs, images or links.
+Reply with only JSON: {"svg":"the shapes, without an outer <svg> tag, using single quotes for attributes"}`;
+/* two tries, the second one told what was wrong; after that the closest match is the better picture */
+async function drawOne(d,o){try{return await drawTry(d,o,"")}catch(e){if(!e||e.code!=="invalid_json")throw e;return drawTry(d,o,`\nYour last try couldn't be used: ${e.why||"it wasn't valid JSON"}. Fix that.`)}}
+async function drawTry(d,o,more){
+  const x=await askJSON(artPrompt(d)+more,Object.assign({modelTier:"complex"},o)),a={name:d.name,kind:d.kind,label:String(d.what||"").slice(0,160)};
+  if(d.kind==="person"){a.base=CH[x&&x.base]&&!ART[x.base]?x.base:"leo";a.look={};for(const k in (x&&x.look)||{})if(LOOKS.includes(k)&&lookVal(k,x.look[k]))a.look[k]=x.look[k]}
+  else a.svg=String(x&&x.svg||"").replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g,"").replace(/\s(style|class|id)=("[^"]*"|'[^']*')/g,"");
+  const bad=addArt(a,true);if(bad)throw{code:"invalid_json",why:bad};return a}
+const nameFor=s=>{let n=String(s||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"").replace(/^[0-9]+/,"").slice(0,16)||"drawing";if(n.length<3)n+="pic";let k=n,i=2;while(BG[k]||PR[k]||CH[k]||CRIT[k])k=n+i++;return k};
+const artKey=a=>"@"+a.name+":"+[...JSON.stringify([a.base,a.look,a.svg])].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7);
+const keepArt=a=>{D.art=D.art||{};D.art[a.name]=a;save()};
+function loadArt(){for(const n in D.art||{})addArt(D.art[n])}
+
+V.draw=()=>{
+  const A=D.art||{},n=S.dw||(S.dw={what:"",kind:"thing"}),L=Object.keys(A).filter(k=>ART[k]);
+  return `<button class="back" data-go="settings">‹ Settings</button><h1>Drawings</h1><p class="mute">Claude draws what a story needs and the set doesn't have. You can also ask for something yourself, and next week's stories can use it.</p>
+  <div class="form"><label>What should it draw?<input id="d-what" value="${esc(n.what)}" placeholder="a ferry seen from the pier" ${n.busy?"disabled":""}></label><label>It's a<select id="d-kind" ${n.busy?"disabled":""}>${[["thing","thing"],["place","place"],["person","person or outfit"]].map(([k,t])=>`<option value="${k}" ${k===n.kind?"selected":""}>${t}</option>`).join("")}</select></label></div>
+  ${n.busy?`<p class="mute">Drawing. This can take a minute.</p><button id="dstop">Stop</button>`:`<button class="big${n.art?" alt":""}" id="dgo">${n.art?"Draw it again":"Draw it"}</button>`}${n.err?`<p class="fb no">${esc(n.err)}</p>`:""}
+  ${n.art?`<div class="stage">${artPic(n.art.name)}</div><p>Could someone who has never seen it say what it is?</p><div class="row"><button id="dkeep">Yes, keep it</button><button id="ddrop">No, throw it away</button></div>`:""}
+  ${L.length?`<h2>Added so far</h2><ul class="wl">${L.map(k=>`<li><span class="thumb">${artPic(k)}</span><span>${esc(A[k].label||k)}</span><button data-dart="${k}">Remove</button></li>`).join("")}</ul>`:""}`};
+async function drawNow(){
+  const n=S.dw;n.what=$("#d-what").value.trim();n.kind=$("#d-kind").value;if(!n.what){toast("Say what to draw");return}
+  if(n.art)dropArt(n.art.name);n.art=null;n.err="";n.busy=true;n.ctl=new AbortController();render();
+  try{n.art=await drawOne({name:nameFor(n.what),kind:n.kind,what:n.what},{signal:n.ctl.signal})}catch(e){n.err=e&&e.code==="cancelled"?"":e&&e.why?"That one didn't come out right ("+e.why+"). Try again, or describe it more simply.":whyOf(e)}
+  n.busy=false;if(S.view==="draw")render()}
+
+/* ---------- the path: eight steps from here to the goal ---------- */
+const pathOf=l=>{const g=D.lang[base(l)];return g&&g.path&&Array.isArray(g.path.units)&&g.path.units.length?g.path:null};
+const doneSteps=l=>{const p=pathOf(l);return p?p.units.filter((u,i)=>D.weeks.some(w=>w.path===p.id&&w.step===i)):[]};
+const pathPrompt=(f,old)=>`Plan a path of 8 steps for someone learning ${f.learn} (${f.lang}) who speaks ${f.speak}.
+Level: ${f.level}.
+They want to be able to: ${f.goal||"handle everyday life: ordering, shopping, paying, asking the way, making plans"}.${f.like?`\nThey enjoy: ${f.like}.`:""}${old.length?`\nAlready done, so build on it and don't repeat it: ${old.map(u=>u.t+" ["+u.p+"]").join("; ")}.`:""}
+Each step is one week: one real situation they'd meet, and one new grammar pattern that the situation needs.
+- Order the steps by usefulness for the goal, easiest first. The last step should be the goal itself, done for real.
+- Each pattern builds on the ones before it. Use the order in which ${f.learn} is usually taught, unless the situation needs something earlier.
+- If they can't read the script yet, still start with speaking and listening, and keep step 1 to a handful of set phrases.
+Reply with only JSON: {"units":[{"t":"the situation, in ${f.speak}, two to five words","can":"what they can do after it, one sentence starting with I can, in ${f.speak}","p":"the pattern in ${f.learn} (its meaning in ${f.speak})"}]}`;
+/* stay on a step until it works; a step chosen by hand wins */
+function stepFor(f){
+  const p=pathOf(f.lang);if(!p)return 0;if(p.next!==undefined)return p.next;
+  const last=D.weeks.filter(w=>w.path===p.id&&w.step!==undefined).slice(-1)[0];if(!last)return 0;
+  const g=D.lang[base(f.lang)],days=new Set(((g&&g.log)||[]).filter(x=>x.d>=last.added).map(x=>x.d)).size;
+  return days<3||stays(results(base(f.lang)))?last.step:last.step+1}
+const stepLine=()=>{const w=wk(),p=pathOf(w.pack.lang),u=p&&w.path===p.id&&p.units[w.step];return u?`<p class="mute">Step ${w.step+1} of ${p.units.length} on your path. ${esc(u.can)}</p>`:""};
+const pathView=f=>{const p=f.lang&&pathOf(f.lang);if(!p||p.goal===null)return"";const now=Math.min(stepFor(f),p.units.length-1);
+  return `<h2>Your path</h2><p class="mute">One step a week. It moves on when a week works and stays when it doesn't. Tap a step to do it next.</p><ol class="path">${p.units.map((u,i)=>`<li class="${i===now?"now":i<now?"done":""}"><button data-step2="${i}" aria-current="${i===now?"step":"false"}"><b>${esc(u.t)}</b><span>${esc(u.can)}</span><small>${T2(u.p,f.lang)}</small></button></li>`).join("")}</ol><button id="pathnew">Plan a new path</button>`};
+const T2=(t,l)=>`<span dir="auto" lang="${esc(l)}">${esc(t)}</span>`;
+const stepText=(f,W)=>{const p=pathOf(f.lang);if(!p)return"";const u=p.units[W.step];return u?`
+THIS WEEK'S STEP (${W.step+1} of ${p.units.length} on my path)
+- Situation: ${u.t}. ${u.can}
+- Pattern: ${u.p}
+- The path: ${p.units.map((x,i)=>(i+1)+". "+x.t+" ["+x.p+"]").join("; ")}. Patterns from earlier steps can come back freely; leave later ones alone.
+`:""};
 /* ---------- the coach: last week's results decide what the next prompt asks for ---------- */
 const LANGS="Arabic ar-SA|Bengali bn-IN|Bulgarian bg-BG|Cantonese zh-HK|Catalan ca-ES|Chinese (Mandarin) zh-CN|Croatian hr-HR|Czech cs-CZ|Danish da-DK|Dutch nl-NL|English en-US|Filipino fil-PH|Finnish fi-FI|French fr-FR|German de-DE|Greek el-GR|Hebrew he-IL|Hindi hi-IN|Hungarian hu-HU|Icelandic is-IS|Indonesian id-ID|Irish ga-IE|Italian it-IT|Japanese ja-JP|Korean ko-KR|Malay ms-MY|Norwegian nb-NO|Persian fa-IR|Polish pl-PL|Portuguese (Brazil) pt-BR|Portuguese (Portugal) pt-PT|Romanian ro-RO|Russian ru-RU|Serbian sr-RS|Slovak sk-SK|Spanish (Latin America) es-MX|Spanish (Spain) es-ES|Swahili sw-KE|Swedish sv-SE|Tamil ta-IN|Telugu te-IN|Thai th-TH|Turkish tr-TR|Ukrainian uk-UA|Urdu ur-PK|Vietnamese vi-VN|Welsh cy-GB".split("|").map(x=>{const i=x.lastIndexOf(" ");return[x.slice(0,i),x.slice(i+1)]});
 const LEVELS=["Brand new, I don't know the alphabet yet","I can read it, but I know almost no words","I can order food and introduce myself","I can hold a simple conversation","I can follow normal conversation"];
@@ -1257,6 +1418,8 @@ function results(k){
   const weak=Object.keys(g.study).filter(b=>g.study[b].n<3).sort((a,b)=>(g.study[b].miss||0)-(g.study[a].miss||0)||g.study[a].n-g.study[b].n);
   return{days:uniq(L.map(x=>x.d)).length,stories:st.length,story:pct(st),review:pct(of("review")),asks:pct(of("asks")),roots:pct(of("roots")),talk:(of("talk").slice(-1)[0]||{}).s,easy:st.filter(x=>x.r==="easy").length,hard:st.filter(x=>x.r==="hard").length,taps:st.length?Math.round(st.reduce((a,x)=>a+(x.taps||0),0)/st.length):0,
     met:Object.keys(g.study).filter(b=>g.study[b].n>=3).concat(Object.keys(g.learned)),weak,miss:Object.keys(g.asks).filter(q=>g.asks[q].ok<g.asks[q].n).slice(0,8)}}
+/* does this week stay on the same step? */
+const stays=r=>!!r&&(r.days<=2||(r.story!==null&&r.story<75)||r.hard>r.easy+1||(r.asks!==null&&r.asks<70)||(r.talk!==undefined&&r.talk<7));
 /* one change at a time, and never more work after a thin week */
 function advice(r){
   if(!r)return["This is the first week, so almost everything is new. Use about 35 different words in all, keep the lines very short, and repeat every word at least three times."];
@@ -1340,8 +1503,9 @@ function readPack(txt){
   for(const x of[s,tidy,tidy.replace(/[\u201C\u201D\u201E]/g,'"')])try{p=JSON.parse(x);break}catch(e){}
   if(p===undefined)try{JSON.parse(tidy)}catch(e2){s=tidy;const m=/position (\d+)/.exec(e2.message),i=m?+m[1]:-1;return{bad:["The JSON isn't valid"+(i>=0?", near: … "+s.slice(Math.max(0,i-40),i+25).replace(/\s+/g," ")+" …":". It may have been cut off before the end.")],note}}
   if(!p||typeof p!=="object"||Array.isArray(p))return{bad:["This isn't a week."],note};
+  const newArt=(Array.isArray(p.art)?p.art:[]).slice(0,6).filter(d=>d&&typeof d==="object"&&!addArt(d)&&ART[d.name]);
   const str=x=>typeof x==="string"&&x.trim()!=="",o=x=>x&&typeof x==="object"&&!Array.isArray(x),S1=(x,n=600)=>str(x)?x.trim().slice(0,n):"",ar=x=>Array.isArray(x)?x:[];
-  const q={format:"story-week/1",title:S1(p.title,120)||"My week",learn:S1(p.learn,60),lang:S1(p.lang,20),speak:S1(p.speak,60)||"English",level:S1(p.level,120),pattern:{name:S1((p.pattern||{}).name,160)||"This week's pattern",note:S1((p.pattern||{}).note)},signs:{},stories:[],words:{},cards:[],rules:[],roots:[],asks:[],talk:{}};
+  const q={format:"story-week/1",title:S1(p.title,120)||"My week",learn:S1(p.learn,60),lang:S1(p.lang,20),speak:S1(p.speak,60)||"English",level:S1(p.level,120),pattern:{name:S1((p.pattern||{}).name,160)||"This week's pattern",note:S1((p.pattern||{}).note)},signs:{},stories:[],words:{},cards:[],rules:[],roots:[],asks:[],talk:{}};if(newArt.length)q.art=newArt;
   if(!q.learn)bad.push('"learn" is missing: the name of the language.');if(!/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/.test(q.lang))bad.push('"lang" is missing or not a language code such as fr-FR.');
   if(o(p.signs))for(const k in p.signs)if(uniqSigns.includes(k))q.signs[k]=S1(p.signs[k],24);
   if(o(p.words))for(const b in p.words){const w=p.words[b],m=typeof w==="string"?w:o(w)?w.m:"";if(!str(m))continue;const x={m:S1(m,160)};for(const f of["say","parts","root"])if(o(w)&&str(w[f]))x[f]=S1(w[f],300);q.words[b.trim()]=x}
@@ -1378,11 +1542,12 @@ V.plan=()=>{
   `${C.sample?"":"<h2>1. Say what you want</h2>"}<form id="pf" class="form"><label>Language<select id="f-lang"><option value="">Choose one</option>${LANGS.map(l=>`<option value="${l[1]}" ${l[1]===f.lang?"selected":""}>${l[0]}</option>`).join("")}<option value="other" ${other?"selected":""}>Another language</option></select></label>
   ${other?`<label>Its name<input id="f-learn" value="${esc(f.learn)}" placeholder="Basque"></label><label>Its code<input id="f-code" value="${esc(f.lang)}" placeholder="eu-ES" autocapitalize="off"></label>`:""}
   <label>Explain things in<input id="f-speak" value="${esc(f.speak)}"></label><label>Level<select id="f-level">${LEVELS.map(l=>`<option ${l===f.level?"selected":""}>${l}</option>`).join("")}</select></label>
-  <label>What do you want to be able to do?<input id="f-goal" value="${esc(f.goal)}" placeholder="Order at a bakery and pay"></label><label>Things you enjoy (optional)<input id="f-like" value="${esc(f.like)}" placeholder="Cooking, trains, old films"></label>
+  <label>What do you want to be able to do?<input id="f-goal" value="${esc(f.goal)}" placeholder="${C.sample?"Get by on my own: shops, trains, the doctor":"Order at a bakery and pay"}"></label><label>Things you enjoy (optional)<input id="f-like" value="${esc(f.like)}" placeholder="Cooking, trains, old films"></label>
   <label>Stories<select id="f-n">${[3,5,7].map(n=>`<option ${n===+f.n?"selected":""}>${n}</option>`).join("")}</select></label></form>
   ${r?`<div class="why"><p><b>From your last seven days:</b> ${r.days} day${r.days===1?"":"s"}, ${r.stories} stor${r.stories===1?"y":"ies"}${r.story!==null?`, ${r.story}% on story questions`:""}${r.asks!==null?`, ${r.asks}% answering out loud`:""}.</p><p>${advice(r).map(esc).join(" ")}</p></div>`:""}
+  ${C.sample&&!(S.wr&&S.wr.busy)?pathView(f):""}
   ${C.sample?`${S.wr&&S.wr.busy?"":S.wr&&S.wr.err&&!c?"":`<button class="big${c?" alt":""}" id="wgo">${c?"Write a different one":"Write my week"}</button>`}<div id="wprog">${wprog()}</div>`:byHand()}
-  ${c?`<div class="chk" id="chk" tabindex="-1">${c.bad.length?`<p class="fb no"><b>This one can't be loaded yet.</b></p><ul>${c.bad.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button data-copy="fix">Copy the problems for the AI</button><pre id="fix" hidden>${esc("Fix these problems and send the whole JSON object again, and nothing else:\n- "+c.bad.concat(c.note).join("\n- "))}</pre>`:`<p class="fb ok"><b>${esc(c.pack.title)}</b> <small>${esc(c.pack.learn)}: ${c.pack.stories.length} ${c.pack.stories.length===1?"story":"stories"}, ${Object.keys(c.pack.words).length} words, ${c.pack.asks.length} questions to answer</small></p>${c.note.length?`<details><summary>${c.note.length} small thing${c.note.length>1?"s":""} to know</summary><ul>${c.note.slice(0,30).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}<button class="big" id="pload">Start this week</button>`}</div>`:""}
+  ${c?`<div class="chk" id="chk" tabindex="-1">${c.bad.length?`<p class="fb no"><b>This one can't be loaded yet.</b></p><ul>${c.bad.map(x=>`<li>${esc(x)}</li>`).join("")}</ul><button data-copy="fix">Copy the problems for the AI</button><pre id="fix" hidden>${esc("Fix these problems and send the whole JSON object again, and nothing else:\n- "+c.bad.concat(c.note).join("\n- "))}</pre>`:`<p class="fb ok"><b>${esc(c.pack.title)}</b> <small>${esc(c.pack.learn)}: ${c.pack.stories.length} ${c.pack.stories.length===1?"story":"stories"}, ${Object.keys(c.pack.words).length} words, ${c.pack.asks.length} questions to answer</small></p>${c.note.length?`<details><summary>${c.note.length} small thing${c.note.length>1?"s":""} to know</summary><ul>${c.note.slice(0,30).map(x=>`<li>${esc(x)}</li>`).join("")}</ul></details>`:""}${(c.pack.art||[]).length?`<p>Drawn for this week. Could someone who has never seen ${c.pack.art.length>1?"them":"it"} say what ${c.pack.art.length>1?"they are":"it is"}?</p>${c.pack.art.map(a=>`<div class="stage">${artPic(a.name)}</div><div class="row"><span class="mute">${esc(a.label||a.name)}</span>${C.sample?`<button data-redraw="${a.name}">Draw it again</button>`:""}</div>`).join("")}`:""}<button class="big" id="pload">Start this week</button>`}</div>`:""}
   ${C.sample?`<details><summary>Do it by hand with another AI</summary>${byHand()}</details>`:""}<div class="why"><p><b>Check the first week.</b> An AI can write a line no native speaker would say. If you know a speaker or a teacher, show them one story. If something looks odd, ask a second AI to proofread the block before you load it.</p></div>`};
 
 V.settings=()=>{
@@ -1391,7 +1556,7 @@ V.settings=()=>{
    :`<p>This browser has no ${esc(P().learn)} voice, so stories play as pictures and text. On Android, install the language in the phone's text-to-speech settings and open this page in Chrome. On iPhone, add a voice under Accessibility, Spoken Content. On a computer, Chrome and Edge bring the most voices.</p>`}
   <p class="mute">${C.dict?"The microphone uses Claude's dictation. It stops by itself when you do.":SR?"The microphone uses your browser's own speech recognition. Unless the browser can do that on the device, it sends the audio to an online service. Typing works everywhere.":C.on?"The microphone works in your own copy, in Chrome or Edge or the Claude desktop app. It isn't in the phone apps, so open the page in your phone's browser. Typing works everywhere.":"This browser has no speech recognition, so answers are typed. Chrome has it."}</p>
   <h2>Your weeks</h2><ul class="wl">${D.weeks.map((w,i)=>`<li><span><b>${esc(w.pack.learn)}</b> ${esc(w.pack.title)}${w.sample?" (sample)":""}</span><button data-exp="${i}">Save</button>${D.weeks.length>1?`<button data-del="${i}">${S.del===i?"Tap again to remove":"Remove"}</button>`:""}</li>`).join("")}</ul>
-  <h2>Your progress</h2><p>${root?"It's saved with your Claude account and private to you, so it's the same on every device.":"It lives only in this browser. Save a copy now and then, and use it to move to another device."}</p><div class="row"><button id="s-save">Save a copy</button><button id="s-open">Open a copy</button><input type="file" id="s-file" accept=".json,.txt,application/json,text/plain" hidden></div><button id="s-reset">${S.rst?"Tap again to erase everything":"Erase everything"}</button>
+  ${C.sample?`<h2>Drawings</h2><p>Claude can add places, things and people to the pictures.</p><button data-go="draw">Open drawings</button>`:""}<h2>Your progress</h2><p>${root?"It's saved with your Claude account and private to you, so it's the same on every device.":"It lives only in this browser. Save a copy now and then, and use it to move to another device."}</p><div class="row"><button id="s-save">Save a copy</button><button id="s-open">Open a copy</button><input type="file" id="s-file" accept=".json,.txt,application/json,text/plain" hidden></div><button id="s-reset">${S.rst?"Tap again to erase everything":"Erase everything"}</button>
   <h2>About</h2><p>Story First is one file: read the story, then the rule, then review. ${C.on?"Your copy is yours: ask Claude to change anything in it.":"Save this page and it's yours to change and pass on. No account, no server, no tracking."}</p>`};
 
 /* ---------- events ---------- */
@@ -1427,6 +1592,10 @@ document.addEventListener("click",e=>{
     case"mic":listen((got,err)=>{if(err){(S.view==="asks"?S.ak:S.view==="talk"?S.tk:S.q).msg=err;render();return}S.view==="asks"?answer(got):S.view==="talk"?talkSay(got,true):checkMake(got)});return;
     case"wgo":readForm();if(!S.pf.lang||!S.pf.learn){toast("Choose a language first");return}S.wr=null;writeWeek();return;
     case"wmore":writeWeek();return;
+    case"dgo":drawNow();return;case"dstop":if(S.dw&&S.dw.ctl)S.dw.ctl.abort();return;
+    case"dkeep":keepArt(S.dw.art);S.dw=null;render();toast("Kept. Next week's stories can use it");return;
+    case"ddrop":dropArt(S.dw.art.name);S.dw.art=null;render();return;
+    case"pathnew":readForm();{const g=D.lang[base(S.pf.lang)];if(g&&g.path){g.path.goal=null;save()}}render();toast("Claude will plan a new path with your next week");return;
     case"wstop":if(S.wr&&S.wr.ctl)S.wr.ctl.abort();return;
     case"tkgo":S.tk={turns:[],opts:[],who:Object.values(P().stories[0].cast).find(x=>WORKERS.has(x))||"staff"};talkTurn();return;
     case"tkretry":S.tk.turns.length&&S.tk.over?talkScore():talkTurn();return;
@@ -1440,11 +1609,14 @@ document.addEventListener("click",e=>{
     case"pcopy":readForm();if(!S.pf.lang||!S.pf.learn){toast("Choose a language first");return}copy(buildPrompt(S.pf));{const x=$("#ptext");if(x)x.textContent=buildPrompt(S.pf)}return;
     case"pfile":$("#pf-file").click();return;
     case"pcheck":S.pin=$("#pin").value;readForm();S.chk=readPack(S.pin);render();$("#chk").focus({preventScroll:true});$("#chk").scrollIntoView({block:"center"});return;
-    case"pload":{const p=S.chk.pack;D.weeks=D.weeks.filter(w=>!(w.sample&&base(w.pack.lang)===base(p.lang)));D.weeks.push({id:"w"+Date.now().toString(36),pack:p,added:dayOf()});D.cur=D.weeks.length-1;FM=null;S.pin="";S.chk=null;S.pf=null;S.wr=null;save();go("home");toast("Ready. Start with the first story");return}
+    case"pload":{const p=S.chk.pack;D.weeks=D.weeks.filter(w=>!(w.sample&&base(w.pack.lang)===base(p.lang)));(p.art||[]).forEach(a=>{D.art=D.art||{};D.art[a.name]=a});const wk_={id:"w"+Date.now().toString(36),pack:p,added:dayOf()};if(S.wr&&S.wr.step!==undefined&&S.wr.path){wk_.step=S.wr.step;wk_.path=S.wr.path;const g=D.lang[base(p.lang)];if(g&&g.path&&g.path.next===wk_.step)delete g.path.next}D.weeks.push(wk_);D.cur=D.weeks.length-1;FM=null;S.pin="";S.chk=null;S.pf=null;S.wr=null;save();go("home");toast("Ready. Start with the first story");return}
     case"s-test":speak(P().stories[0].lines[1].t);return;
     case"s-save":download("story-first-progress.json",D);return;
     case"s-open":$("#s-file").click();return;
     case"s-reset":if(!S.rst){S.rst=1;b.textContent="Tap again to erase everything";return}try{localStorage.removeItem(KEY)}catch(e){}D=fresh();FM=null;S.rst=null;save();go("home");toast("Erased");return}
+  if(d.step2!==undefined){readForm();const p=pathOf(S.pf.lang);if(p){p.next=+d.step2;save();const y=scrollY;render();scrollTo(0,y)}return}
+  if(d.dart){dropArt(d.dart);delete D.art[d.dart];save();render();return}
+  if(d.redraw){redraw(d.redraw,b);return}
   if(d.step){pause();t.step=+d.step;closeSheet();render();scrollTo(0,0);return}
   if(d.read!==undefined){const k=+d.read,l=t.s.lines[k];listen((got,err)=>{const y=scrollY;if(err)t.said={k,m:err};else{let best=0,bt=got[0];for(const g of got)for(const w of[l.t,...(l.alt||[])]){const x=alike(g,w);if(x>best){best=x;bt=g}}t.reads[k]=Math.max(t.reads[k]||0,best);t.said={k,m:"Heard: "+bt}}render();scrollTo(0,y)});return}
   if(d.sq!==undefined){const y=scrollY;t.ans[d.sq]=d.o;render();scrollTo(0,y);return}
@@ -1467,9 +1639,9 @@ document.addEventListener("change",e=>{const i=e.target.id;
   else if(i==="s-voice"){D.set.voice=Object.assign({},D.set.voice,{[base(LG())]:e.target.value});save()}
   else if(i==="s-rate"){D.set.rate=+e.target.value;save()}
   else if(i==="pf-file")file(e.target,t=>{$("#pin").value=S.pin=t;toast("File read. Now check it")})
-  else if(i==="s-file")file(e.target,t=>{try{const d=JSON.parse(t);if(d.v!==1||!Array.isArray(d.weeks)||!d.lang)throw 0;const ws=[];for(const w of d.weeks){if(w.sample){const s=SAMPLES.find(p=>"sample-"+p.lang===w.id);if(s)ws.push({id:w.id,sample:true,pack:s})}else{const r=readPack(JSON.stringify(w.pack));if(!r.bad.length)ws.push({id:String(w.id),pack:r.pack,added:w.added})}}if(!ws.length)throw 0;D=Object.assign(fresh(),d,{weeks:ws,cur:Math.min(d.cur|0,ws.length-1)});FM=null;save();go("home");toast("Progress opened")}catch(x){toast("That file isn't a copy from this app")}})});
+  else if(i==="s-file")file(e.target,t=>{try{const d=JSON.parse(t);if(d.v!==1||!Array.isArray(d.weeks)||!d.lang)throw 0;const ws=[];for(const w of d.weeks){if(w.sample){const s=SAMPLES.find(p=>"sample-"+p.lang===w.id);if(s)ws.push({id:w.id,sample:true,pack:s})}else{const r=readPack(JSON.stringify(w.pack));if(!r.bad.length)ws.push({id:String(w.id),pack:r.pack,added:w.added})}}if(!ws.length)throw 0;for(const n in d.art||{})if(addArt(d.art[n]))delete d.art[n];D=Object.assign(fresh(),d,{weeks:ws,cur:Math.min(d.cur|0,ws.length-1)});FM=null;save();go("home");toast("Progress opened")}catch(x){toast("That file isn't a copy from this app")}})});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&S.view==="story"&&S.st&&S.st.play){pause();drawStage()}});
-render();
+loadArt();render();
 
 </script></body></html>
