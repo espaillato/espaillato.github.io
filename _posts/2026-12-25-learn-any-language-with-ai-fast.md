@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "Learn Any Language With AI, Fast"
-date: 2026-12-26
+date: 2026-12-25
 topic: "Learning systems"
 image: /assets/images/learn-any-language-with-ai-fast.webp
 image_alt: "A phone showing a small illustrated story, word cards marked with dots, and a weekly planner, joined in a loop by arrows"
