@@ -109,7 +109,7 @@ The pull in the other direction is strong. Every good idea wants to be a new but
 1. **Make your copy.** Open it, sign in, and choose **Duplicate**. The copy is private to you, and everything below happens there.
 2. **Say what you want.** Pick one of about 45 languages or type another, choose your level, and write what you want to be able to do, such as "get by on my own: shops, trains, the doctor".
 3. **Let Claude plan the path and write the week.** It turns your goal into eight steps, each one a real situation with the one pattern it needs. Then it writes the first week: the words, the stories, and the questions. The page checks all of it before loading: missing meanings, words that don't appear in their line, a story with no questions.
-4. **Practice for a week.** One story and one review a day. When you answer a question out loud, Claude decides whether the meaning came across. Once a week there's a role-play, where Claude is the baker and you have to leave with the bread.
+4. **Practice for a week.** One story and one review a day. Say each line of the story back, and Claude tells you which words didn't come across. When you answer a question out loud, it decides whether the meaning did. Once a week there's a role-play, where Claude is the baker and you have to leave with the bread.
 5. **Plan the next week.** It's the same button, but now it reads your results: the words you know, the words you keep missing, and the one change that follows from them. If the week worked, you move to the next step on the path. If it didn't, you stay. You can also tap any step to do it next.
 
 The copy is yours in the full sense. If you want it to do something differently, ask Claude to change it.
@@ -167,7 +167,7 @@ The button applies the same rules. It works out the change, and whether you move
 
 - **A Claude account.** Writing a week, checking an answer, and doing a role-play all count toward your own usage. I built it on a paid plan and haven't tried it on a free one.
 - **A few minutes a week for the writing.** The page has to stay open while Claude writes the stories.
-- **The right browser for the microphone.** It works in Chrome and Edge and in the Claude desktop app. The Claude phone apps don't offer it, so on an Android phone open the page in Chrome. On an iPhone, expect to type.
+- **A microphone.** In Chrome, in Edge, and in the Claude desktop app the page listens by itself. In the Claude phone apps it can't, so you speak through the microphone on your keyboard instead. Either way, Claude grades the words that were recognized, not the sound of your voice.
 - **Nothing for storage.** Progress is saved with your account and private to you. There's a button to save a copy as well.
 
 If you don't use Claude, the [sample page](/assets/apps/story-first.html) can still do the loop by hand. It writes the prompt, you paste it into whichever AI you use, and you paste the answer back.
