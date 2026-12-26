@@ -26,7 +26,7 @@ Two framing choices matter more than anything in the content:
 
 **It's not a diagnosis or a treatment plan.** It's preparation material. The goal is a better-informed conversation at an appointment, not a replacement for one. That distinction has to survive being written down, or the document turns into something it shouldn't be.
 
-**It exists to coordinate across specialists who don't see each other's records.** A cardiologist, an endocrinologist, and a sleep clinic each get a narrow slice of the picture. Nobody except the person living in that body — and now this document — sees all three slices at once. That's the gap it fills.
+**It exists to coordinate across specialists who don't see each other's records.** Each specialist gets a narrow slice of the picture. Nobody except the person living in that body — and now this document — sees all the slices at once. That's the gap it fills.
 
 ---
 
